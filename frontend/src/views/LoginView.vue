@@ -62,7 +62,7 @@ async function submit() {
         :delay="0.35"
         :stagger="0.05"
         :duration="0.8"
-        :from="{ yPercent: 110, autoAlpha: 0, rotation: () => gsap.utils.random(-30, 30), scale: 0.4 }"
+        :from="{ yPercent: 110, rotation: () => gsap.utils.random(-30, 30), scale: 0.4 }"
       />
       <TallyMarks :count="13" />
       <p class="hint">Купи кафета предварително и отбелязвай всяко изпито с едно натискане.</p>

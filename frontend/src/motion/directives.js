@@ -31,10 +31,25 @@ const reveal = {
       clearProps: 'transform,opacity,visibility',
       scrollTrigger: { trigger: el, start: value.start ?? 'top 92%', once: true }
     })
-    state.set(el, { tween })
+    // Предпазител: v-reveal слага съдържанието на autoAlpha:0 и го показва чак когато ScrollTrigger
+    // се задейства. Ако това не стане (напр. Lenis/refresh проблем) за елемент, който вече е в екрана,
+    // съдържанието остава невидимо. Затова, ако след кратко време елементът е видим на екрана, но
+    // анимацията не е тръгнала, го показваме така или иначе – видимостта е по-важна от ефекта.
+    const safety = window.setTimeout(() => {
+      const st = tween.scrollTrigger
+      const r = el.getBoundingClientRect()
+      const inView = r.top < window.innerHeight && r.bottom > 0
+      if (inView && tween.progress() === 0 && !(st && st.isActive)) {
+        st?.kill()
+        tween.kill()
+        gsap.set(targets, { clearProps: 'transform,opacity,visibility' })
+      }
+    }, 1600)
+    state.set(el, { tween, safety })
   },
   unmounted(el) {
     const s = state.get(el)
+    if (s?.safety) clearTimeout(s.safety)
     s?.tween?.scrollTrigger?.kill()
     s?.tween?.kill()
     state.delete(el)

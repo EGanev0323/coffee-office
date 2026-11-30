@@ -98,7 +98,7 @@ onMounted(load)
   <div class="overview">
     <header class="month">
       <button class="btn btn-quiet btn-icon month-arrow" aria-label="Предишен месец" @click="shift(-1)"><AppIcon name="chevron-left" /></button>
-      <SplitText tag="h1" class="month-name" :text="label" :stagger="0.025" :from="{ yPercent: 70, autoAlpha: 0 }" />
+      <SplitText tag="h1" class="month-name" :text="label" :stagger="0.025" :from="{ yPercent: 70 }" />
       <button class="btn btn-quiet btn-icon month-arrow" aria-label="Следващ месец" :disabled="isCurrentMonth" @click="shift(1)"><AppIcon name="chevron-right" /></button>
     </header>
 
