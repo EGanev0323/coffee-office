@@ -11,11 +11,18 @@ const props = defineProps({
 
 const root = ref(null)
 let ctx = null
+let safety = null
 
 onMounted(() => {
   if (reducedMotion() || !root.value) return
+  const lines = root.value.querySelectorAll('.cup-line')
+  // предпазител: ако дорисуването не се доизпълни (напр. анимацията не тръгне), чашата пак се вижда
+  safety = setTimeout(() => {
+    gsap.set(lines, { strokeDashoffset: 0, clearProps: 'strokeDasharray' })
+    const coffee = root.value?.querySelector('.cup-coffee')
+    if (coffee) gsap.set(coffee, { scaleY: 1, clearProps: 'transform' })
+  }, 1600)
   ctx = gsap.context(() => {
-    const lines = root.value.querySelectorAll('.cup-line')
     const steam = root.value.querySelectorAll('.cup-steam')
     const intro = gsap.timeline({ delay: props.delay })
 
@@ -25,7 +32,13 @@ onMounted(() => {
         gsap.set(line, { strokeDasharray: len, strokeDashoffset: len })
       })
       intro
-        .to(lines, { strokeDashoffset: 0, duration: 0.7, stagger: 0.12, ease: 'power2.inOut' })
+        .to(lines, {
+          strokeDashoffset: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'power2.inOut',
+          onInterrupt: () => gsap.set(lines, { strokeDashoffset: 0 })
+        })
         .from('.cup-coffee', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.4, ease: 'back.out(2)' }, '-=0.2')
     }
 
@@ -42,7 +55,10 @@ onMounted(() => {
   }, root.value)
 })
 
-onBeforeUnmount(() => ctx?.revert())
+onBeforeUnmount(() => {
+  clearTimeout(safety)
+  ctx?.revert()
+})
 </script>
 
 <template>
@@ -63,12 +79,12 @@ onBeforeUnmount(() => ctx?.revert())
 .cup-line {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 4;
+  stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.cup-body { fill: #FFFFFF; }
-.cup-coffee { fill: #6B4630; }
+.cup-body { fill: #FFFDF8; }
+.cup-coffee { fill: #5A3621; }
 .cup-steam {
   fill: none;
   stroke: var(--muted);
