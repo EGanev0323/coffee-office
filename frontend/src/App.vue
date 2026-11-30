@@ -7,7 +7,10 @@ import ToastStack from './components/ToastStack.vue'
 import ClickSpark from './components/fx/ClickSpark.vue'
 import BadgeUnlock from './components/BadgeUnlock.vue'
 import AppIcon from './components/AppIcon.vue'
+import Snowfall from './components/fx/Snowfall.vue'
 import markUrl from './assets/mark.svg'
+import markXmasUrl from './assets/mark-christmas.svg'
+import { theme } from './theme'
 import { gsap, initSmoothScroll, reducedMotion, ScrollTrigger } from './motion'
 import { pageEnter, pageLeave } from './motion/pageTransition'
 import { useSlidingIndicator } from './motion/useSlidingIndicator'
@@ -20,6 +23,10 @@ const auth = useAuthStore()
 const route = useRoute()
 
 const showNav = computed(() => auth.isLoggedIn && auth.user && !route.meta.public)
+
+// коледна тема: логото с шапка + падащ сняг
+const isXmas = computed(() => theme.value === 'christmas')
+const logoSrc = computed(() => (isXmas.value ? markXmasUrl : markUrl))
 
 const header = ref(null)
 const tabs = ref(null)
@@ -85,7 +92,7 @@ onBeforeUnmount(() => {
 <template>
   <header v-if="showNav" ref="header" class="topbar-wrap">
     <div class="topbar">
-      <RouterLink to="/" class="brand"><img :src="markUrl" alt="" width="34" height="34" />Кафе дъската</RouterLink>
+      <RouterLink to="/" class="brand"><img :src="logoSrc" alt="" width="34" height="34" />Кафе дъската</RouterLink>
     </div>
   </header>
 
@@ -117,4 +124,5 @@ onBeforeUnmount(() => {
   <ToastStack :raised="showNav && !typing" />
   <ClickSpark />
   <BadgeUnlock v-if="showNav" />
+  <Snowfall v-if="isXmas" />
 </template>

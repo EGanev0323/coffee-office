@@ -104,7 +104,7 @@ function slash(g) {
 
 .tally-stroke {
   fill: none;
-  stroke: var(--m, var(--marker-blue));
+  stroke: var(--m, var(--accent));
   stroke-width: var(--stroke-tally);
   stroke-linecap: round;
   stroke-dasharray: 44;
@@ -124,7 +124,7 @@ function slash(g) {
   font-family: var(--font-hand);
   font-weight: 700;
   font-size: 1.5rem;
-  color: var(--m, var(--marker-blue));
+  color: var(--m, var(--accent));
   line-height: 1;
 }
 

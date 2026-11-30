@@ -435,6 +435,29 @@ onUnmounted(() => {
   padding: 10px 10px 12px;
   box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.45);
 }
+/* коледна тема: гирлянд с лампички по горния ръб на рамката */
+.board-frame::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 2px;
+  height: 8px;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 4px;
+  background-image:
+    radial-gradient(circle, #ffd94d 0 2.4px, transparent 3.4px),
+    radial-gradient(circle, #e74c3c 0 2.4px, transparent 3.4px),
+    radial-gradient(circle, #2ecc71 0 2.4px, transparent 3.4px),
+    radial-gradient(circle, #4aa3ff 0 2.4px, transparent 3.4px);
+  background-size: 40px 8px;
+  background-position: 0 0, 10px 0, 20px 0, 30px 0;
+  background-repeat: repeat-x;
+  transition: opacity 0.35s ease;
+}
+/* Включването ѝ при коледната тема е в global styles.css (html[data-theme="christmas"] .board-frame::before) –
+   scoped :global(...) с псевдоелемент се компилира грешно. */
 .board {
   position: relative;
   background: var(--whiteboard);
@@ -449,6 +472,7 @@ onUnmounted(() => {
   line-height: 1;
   margin-bottom: 1rem;
 }
+/* имелът пред заглавието при коледната тема е в global styles.css (вж. по-горе). */
 
 .board-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .board-row {
