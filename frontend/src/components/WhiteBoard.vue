@@ -319,7 +319,7 @@ onUnmounted(() => {
         class="board-title"
         text="Кафета"
         :stagger="0.07"
-        :from="{ yPercent: 60, autoAlpha: 0, rotation: -12, scale: 0.6 }"
+        :from="{ yPercent: 60, rotation: -12, scale: 0.6 }"
       />
 
       <TransitionGroup v-if="shown.length" name="board-row" tag="ul" class="board-rows">
