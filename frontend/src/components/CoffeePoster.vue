@@ -76,8 +76,10 @@ defineExpose({ text: computed(() => variant.value.text) })
   font-family: 'Oswald', 'Arial Narrow', 'Roboto Condensed', sans-serif;
   font-weight: 700;
   line-height: 0.92;
-  color: #8A2418;
-  mix-blend-mode: multiply; /* „мастило“ върху хартията */
+  /* бял текст със силна сянка – чете се и върху елхата, и върху светлата стена на коледния плакат
+     (тъмночервеното „мастило“ се губеше червено върху червено) */
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 3px rgba(0, 0, 0, 0.9);
   transform: rotate(-1.5deg);
   letter-spacing: -0.01em;
 }
