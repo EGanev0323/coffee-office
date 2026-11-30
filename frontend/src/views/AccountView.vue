@@ -72,6 +72,7 @@ async function submit() {
         <p class="hint">По подразбиране следва настройката на телефона ти.</p>
       </div>
       <div class="theme-options" role="group" aria-label="Тема">
+        <button type="button" class="btn" :class="{ 'btn-primary': theme === 'christmas' }" :aria-pressed="theme === 'christmas'" @click="setTheme('christmas')">🎄 Коледна</button>
         <button type="button" class="btn" :class="{ 'btn-primary': theme === 'system' }" :aria-pressed="theme === 'system'" @click="setTheme('system')">Системна</button>
         <button type="button" class="btn" :class="{ 'btn-primary': theme === 'light' }" :aria-pressed="theme === 'light'" @click="setTheme('light')">Светла</button>
         <button type="button" class="btn" :class="{ 'btn-primary': theme === 'dark' }" :aria-pressed="theme === 'dark'" @click="setTheme('dark')">Тъмна</button>
