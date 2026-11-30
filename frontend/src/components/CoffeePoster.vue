@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import poster from '../assets/coffee-poster.jpg'
+import poster from '../assets/coffee-posterC.png'
 
 /*
   Плакатът „Да ти е сладко…“, който излиза след изпито кафе (един и същ за всички теми).
