@@ -23,6 +23,7 @@ const el = ref(null)
 const pending = ref(!reducedMotion())
 let split = null
 let tween = null
+let safety = null
 
 function restore() {
   split?.revert()
@@ -30,6 +31,7 @@ function restore() {
 }
 
 function cleanup() {
+  if (safety) { clearTimeout(safety); safety = null }
   tween?.kill()
   restore()
   tween = null
@@ -68,6 +70,11 @@ async function play() {
       onComplete: restore,
       onInterrupt: restore // прекъсне ли се – връщаме текста плътен, не го оставяме местен
     })
+    // Гаранция, независима от GSAP тикера: ако анимацията не приключи (напр. спрял rAF), след
+    // кратко изчакване връщаме текста в нормалния му, плътен вид. SplitText не ползва autoAlpha,
+    // но буквите все пак са преместени (yPercent) – този предпазител ги връща на място.
+    const graceMs = Math.round(((props.delay ?? 0) + (props.duration ?? 0.7) + 0.8) * 1000)
+    safety = setTimeout(() => { restore(); pending.value = false }, graceMs)
   } catch {
     // SplitText се провали – покажи текста нормално, без анимация
     pending.value = false
