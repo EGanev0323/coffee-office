@@ -31,25 +31,41 @@ const reveal = {
       clearProps: 'transform,opacity,visibility',
       scrollTrigger: { trigger: el, start: value.start ?? 'top 92%', once: true }
     })
-    // Предпазител: v-reveal слага съдържанието на autoAlpha:0 и го показва чак когато ScrollTrigger
-    // се задейства. Ако това не стане (напр. Lenis/refresh проблем) за елемент, който вече е в екрана,
-    // съдържанието остава невидимо. Затова, ако след кратко време елементът е видим на екрана, но
-    // анимацията не е тръгнала, го показваме така или иначе – видимостта е по-важна от ефекта.
-    const safety = window.setTimeout(() => {
-      const st = tween.scrollTrigger
-      const r = el.getBoundingClientRect()
-      const inView = r.top < window.innerHeight && r.bottom > 0
-      if (inView && tween.progress() === 0 && !(st && st.isActive)) {
-        st?.kill()
-        tween.kill()
-        gsap.set(targets, { clearProps: 'transform,opacity,visibility' })
-      }
-    }, 1600)
-    state.set(el, { tween, safety })
+
+    // Гаранция за четимост, НЕЗАВИСИМА от GSAP/ScrollTrigger/Lenis:
+    // v-reveal започва съдържанието с autoAlpha:0 и разчита ScrollTrigger да го покаже. Ако това
+    // не стане (бавна връзка през Tailscale, засечка на Lenis/refresh, спрял тикер…), текстът
+    // остава блед или скрит. Затова чрез IntersectionObserver: щом елементът влезе в екрана, след
+    // кратко изчакване налагаме крайното (видимо) състояние. При нормална работа интро анимацията
+    // вече е приключила и това е безобидно (clearProps върху вече изчистени стилове).
+    const graceMs = Math.round(((value.delay ?? 0) + (value.duration ?? 0.8) + 0.8) * 1000)
+    const forceReveal = () => {
+      tween.scrollTrigger?.kill()
+      tween.kill()
+      gsap.set(targets, { clearProps: 'transform,opacity,visibility' })
+    }
+    let revealTimer = null
+    let io = null
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting) && revealTimer == null) {
+          revealTimer = window.setTimeout(() => {
+            forceReveal()
+            io?.disconnect()
+            io = null
+          }, graceMs)
+        }
+      }, { threshold: 0 })
+      io.observe(el)
+    } else {
+      revealTimer = window.setTimeout(forceReveal, graceMs)
+    }
+    state.set(el, { tween, revealTimer, io })
   },
   unmounted(el) {
     const s = state.get(el)
-    if (s?.safety) clearTimeout(s.safety)
+    if (s?.revealTimer) clearTimeout(s.revealTimer)
+    s?.io?.disconnect()
     s?.tween?.scrollTrigger?.kill()
     s?.tween?.kill()
     state.delete(el)
